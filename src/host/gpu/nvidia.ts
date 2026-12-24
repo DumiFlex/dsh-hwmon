@@ -1,7 +1,7 @@
 // NVIDIA GPUs on Linux and Windows, through the nvidia-smi the driver installs.
 
 import type { GpuStat } from '../../wire.ts'
-import { LineStream } from '../exec.ts'
+import { LineStream, system32 } from '../exec.ts'
 import { blankGpu, num } from '../util.ts'
 
 const FIELDS = [
@@ -30,15 +30,15 @@ export function parseNvidiaLine(line: string): GpuStat | null {
   }
 }
 
+/** Where the driver puts nvidia-smi: System32, or its own folder for old drivers. */
+export const nvidiaPaths = (platform = process.platform): string[] => (platform === 'win32'
+  ? [system32('nvidia-smi.exe'), 'C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvidia-smi.exe']
+  : ['nvidia-smi'])
+
 const latest = new Map<string, { gpu: GpuStat; at: number }>()
 
 const stream = new LineStream({
-  commands: [
-    ['nvidia-smi', ARGS],
-    ...(process.platform === 'win32'
-      ? [['C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvidia-smi.exe', ARGS] as [string, string[]]]
-      : []),
-  ],
+  commands: nvidiaPaths().map(path => [path, ARGS]),
   onLine: line => {
     const gpu = parseNvidiaLine(line)
     if (gpu) latest.set(gpu.id, { gpu, at: Date.now() })

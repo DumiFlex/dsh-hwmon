@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { win32 } from 'node:path'
 import { test } from 'node:test'
 import { merge } from '../src/host/gpu/index.ts'
 import { drmUtil, parseFdinfo, parseLspci } from '../src/host/gpu/linux.ts'
 import { parseIoreg } from '../src/host/gpu/mac.ts'
-import { parseNvidiaLine, pciId } from '../src/host/gpu/nvidia.ts'
+import { nvidiaPaths, parseNvidiaLine, pciId } from '../src/host/gpu/nvidia.ts'
 import { parseDirectX, toGpu } from '../src/host/gpu/windows.ts'
 import { blankGpu } from '../src/host/util.ts'
 
@@ -23,6 +24,10 @@ test('nvidia-smi: unsupported fields are null, never 0', () => {
 test('nvidia-smi: messages are not readings', () => {
   assert.equal(parseNvidiaLine('NVIDIA-SMI has failed because it could not communicate with the NVIDIA driver.'), null)
   assert.equal(parseNvidiaLine('a, b, c, d, e, f, g, h, i, j'), null)
+})
+
+test('Windows programs are never looked up in the current folder', () => {
+  for (const path of nvidiaPaths('win32')) assert.ok(win32.isAbsolute(path), path)
 })
 
 test('PCI ids match between nvidia-smi and the kernel', () => {
