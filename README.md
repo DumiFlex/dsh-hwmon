@@ -1,0 +1,122 @@
+<p align="center"><img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/icon.svg" width="72" alt=""></p>
+<h1 align="center">dsh-hwmon</h1>
+<p align="center">Live GPU, CPU and memory load inside <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>,<br>for NVIDIA, AMD and Intel GPUs.</p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-hwmon"><img src="https://img.shields.io/npm/v/dsh-hwmon?color=0aac23" alt="npm version"></a>
+  <a href="https://github.com/DumiFlex/dsh-hwmon/actions/workflows/ci.yml"><img src="https://github.com/DumiFlex/dsh-hwmon/actions/workflows/ci.yml/badge.svg?branch=dev" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DumiFlex/dsh-hwmon?color=0aac23" alt="MIT license"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/hardware-tab-light.png">
+  <img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/hardware-tab.png" alt="The Hardware tab with an NVIDIA, an AMD and an Intel GPU, the CPU and memory">
+</picture>
+<p align="center"><sub>Screenshots show simulated readings in the real dsh interface.</sub></p>
+
+## Install
+
+```bash
+npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon
+```
+
+Reload the browser tab. There is nothing to configure.
+
+To remove it, run the same command with `remove` instead of `add`.
+
+## What you get
+
+**In the session header:** CPU, GPU and VRAM at a glance, on every tab.
+
+<img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/header.png" width="353" alt="CPU 47%, GPU 67%, VRAM 97%">
+
+**One press away:** the details open below it, without leaving the chat. **Full view** goes to the Hardware tab.
+
+<img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/popover.png" alt="Details open below the header while the chat stays visible">
+
+- Every GPU in the machine, in any mix of vendors, each with a two-minute load graph, memory, temperature, power, fan and clock
+- CPU load overall and per core, and memory in use
+- Nicknames: click a GPU's name to change it
+- Light and dark theme, English and Simplified Chinese
+- `n/a` with the reason when a value cannot be read, never a made-up zero
+- No runtime dependencies and no admin rights
+
+## What can be read where
+
+| | Load | Memory | Temperature | Power | Fan | Clock |
+|---|---|---|---|---|---|---|
+| **NVIDIA**, Linux and Windows | yes | yes | yes | watts | % | yes |
+| **AMD**, Linux | yes | yes | yes | watts | yes | yes |
+| **AMD**, Windows | yes | yes | yes¹ | % of limit¹ | rpm¹ | no |
+| **Intel**, Linux | own programs² | own programs² | yes¹ | watts¹ | rpm¹ | yes |
+| **Intel**, Windows | yes | yes | yes¹ | % of limit¹ | rpm¹ | no |
+| **Apple and other Mac GPUs** | yes | yes | no | no | no | no |
+
+¹ If the driver reports it. Integrated GPUs often do not.<br>
+² Linux only shows a program's GPU use to the user who runs it, so this covers programs run by the same user as dsh, or all of them when dsh runs as root.
+
+CPU temperature is available on Linux only.
+
+> [!NOTE]
+> Tested on real hardware with an NVIDIA GPU on Windows 11, including the vendor-neutral Windows reader, using dsh 0.3.0-rc.4. The AMD, Intel, Linux and macOS readers are tested against sample data. If you have such a machine, a [report](https://github.com/DumiFlex/dsh-hwmon/issues) of what works or not is very welcome.
+
+<details>
+<summary><b>Where the numbers come from</b></summary>
+
+| Source | Used for |
+|---|---|
+| `nvidia-smi`, installed with the driver | NVIDIA on Linux and Windows |
+| `/sys/class/drm` and its `hwmon` sensors | AMD and Intel on Linux |
+| `/proc/<pid>/fdinfo` | Intel load and memory on Linux |
+| Windows performance counters and `D3DKMT`, as in Task Manager | any GPU on Windows that `nvidia-smi` does not cover |
+| `ioreg` | macOS |
+
+`nvidia-smi` and the Windows reader (a PowerShell process) run only while a dsh page is open, and stop about ten seconds after the last one closes.
+</details>
+
+## Settings
+
+You need this only if you open dsh through a domain name, for example behind a reverse proxy. In the profile's `cordis.patch.yml`:
+
+```yaml
+- id: dsh-hwmon
+  config:
+    allowedHosts: [dsh.example.com]
+```
+
+The data route is read-only and answers only for `localhost`, IP addresses and the names listed here, which keeps other websites from reading it.
+
+## Development
+
+Requires Node 22.18 or newer.
+
+```bash
+git clone https://github.com/DumiFlex/dsh-hwmon.git
+cd dsh-hwmon
+npm install
+npm run dev      # preview at http://localhost:5177, reloads when you save
+npm run check    # build, typecheck and test
+```
+
+The preview does not need dsh. Its menu switches between simulated machines, error states and `this-pc`, your real hardware.
+
+To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @deepseek-ai/dsh plugin --profile web add ./dsh-hwmon-<version>.tgz`.
+
+### Contributing and releases
+
+1. Branch from `dev` and open a pull request to `dev`. The branch is deleted after merging.
+2. Name commits by [Conventional Commits](https://www.conventionalcommits.org): `feat:` and `fix:` appear in the changelog.
+3. To release, merge `dev` into `main` with a merge commit. A release pull request with the new version and changelog appears; merging it creates the GitHub release and publishes to npm.
+
+## 中文简介
+
+在 DeepSeek Harness 网页界面中实时显示 GPU、CPU 和内存负载，支持 NVIDIA、AMD 和 Intel 显卡。会话标题栏显示概览，点击即可查看详情，另有完整的“硬件”标签页。无需配置，无需管理员权限，零运行时依赖。
+
+```bash
+npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon
+```
+
+## Credits
+
+Inspired by [dsh-vitals](https://github.com/JoblessJoe/dsh-vitals) by Johannes Tebbert. dsh-hwmon is a separate implementation.
+
+[MIT](LICENSE)

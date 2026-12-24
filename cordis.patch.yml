@@ -1,0 +1,4 @@
+# Adds the plugin to a dsh profile.
+- insert:
+    - id: dsh-hwmon
+      name: 'dsh-hwmon'
