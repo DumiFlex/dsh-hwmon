@@ -105,7 +105,7 @@ To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @d
 
 1. Branch from `dev` and open a pull request to `dev`. The branch is deleted after merging.
 2. Name commits by [Conventional Commits](https://www.conventionalcommits.org): `feat:` and `fix:` appear in the changelog.
-3. To release, merge `dev` into `main` with a merge commit. A release pull request with the new version and changelog appears; merging it creates the GitHub release and publishes to npm.
+3. To release, merge `dev` into `main` with a merge commit. A release pull request with the new version and changelog appears. Press **Approve and run** on it to start CI, then merge it: that creates the GitHub release and publishes to npm.
 
 ## 中文简介
 

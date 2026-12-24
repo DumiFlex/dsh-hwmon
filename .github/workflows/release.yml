@@ -12,13 +12,13 @@ concurrency:
 
 jobs:
   # Keeps a release pull request up to date; tags and releases when it is merged.
+  # GitHub holds CI on that pull request until a maintainer approves the run.
   release-please:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       issues: write
-      actions: write
     outputs:
       released: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
@@ -27,13 +27,6 @@ jobs:
         uses: googleapis/release-please-action@v5
         with:
           target-branch: main
-      # GitHub does not run workflows for pull requests opened by a workflow.
-      - name: Run CI on the release pull request
-        if: steps.release.outputs.prs_created == 'true'
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
 
   # Off until the repository variable NPM_PUBLISH is "true": npm accepts this
   # workflow as a trusted publisher only once the package exists.

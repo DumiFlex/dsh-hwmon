@@ -1,4 +1,12 @@
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
+import { win32 } from 'node:path'
+
+/**
+ * Full path of a Windows system program. Windows looks up a bare name in the
+ * current folder first, so dsh started inside an untrusted project could
+ * otherwise run a program planted there.
+ */
+export const system32 = (...path: string[]): string => win32.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', ...path)
 
 /** Run a program (no shell). Resolves its stdout, or null on any failure. */
 export function run(cmd: string, args: string[], timeout = 2000): Promise<string | null> {
