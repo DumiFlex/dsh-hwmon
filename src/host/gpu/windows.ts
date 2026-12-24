@@ -4,7 +4,7 @@
 // power. It only runs when nvidia-smi does not already cover every GPU.
 
 import type { GpuStat } from '../../wire.ts'
-import { LineStream, run } from '../exec.ts'
+import { LineStream, run, system32 } from '../exec.ts'
 import { blankGpu, num, scale, vendorOf } from '../util.ts'
 
 const MIB = 1024 * 1024
@@ -138,7 +138,7 @@ export const stopWindows = (): void => helper?.stream.stop()
 
 /** @param covered - nvidia-smi already reports the NVIDIA cards. */
 export async function readWindows(covered: boolean): Promise<{ gpus: GpuStat[]; warming: boolean }> {
-  adapters ??= run('reg.exe', ['query', 'HKLM\\SOFTWARE\\Microsoft\\DirectX', '/s']).then(out => parseDirectX(out ?? ''))
+  adapters ??= run(system32('reg.exe'), ['query', 'HKLM\\SOFTWARE\\Microsoft\\DirectX', '/s']).then(out => parseDirectX(out ?? ''))
   const wanted = (await adapters).filter(a => !(covered && a.vendorId === 0x10de))
   if (wanted.length === 0) { helper?.stream.stop(); helper = null; return { gpus: [], warming: false } }
 
@@ -148,7 +148,7 @@ export async function readWindows(covered: boolean): Promise<{ gpus: GpuStat[]; 
     helper = {
       key: luids.join(),
       stream: new LineStream({
-        commands: [['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', helperScript(luids, process.pid)]]],
+        commands: [[system32('WindowsPowerShell', 'v1.0', 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', helperScript(luids, process.pid)]]],
         onLine: line => { try { latest = { at: Date.now(), readings: JSON.parse(line) } } catch { /* not a reading */ } },
         retryMs: 300_000,
       }),
