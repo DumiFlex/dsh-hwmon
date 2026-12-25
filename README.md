@@ -101,11 +101,7 @@ The preview does not need dsh. Its menu switches between simulated machines, err
 
 To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @deepseek-ai/dsh plugin --profile web add ./dsh-hwmon-<version>.tgz`.
 
-### Contributing and releases
-
-1. Branch from `dev` and open a pull request to `dev`. The branch is deleted after merging.
-2. Name commits by [Conventional Commits](https://www.conventionalcommits.org): `feat:` and `fix:` appear in the changelog.
-3. To release, merge `dev` into `main` with a merge commit. A release pull request with the new version and changelog appears. Press **Approve and run** on it to start CI, then merge it: that creates the GitHub release and publishes to npm.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how a change gets in, [docs/RELEASING.md](docs/RELEASING.md) how a release is made.
 
 ## 中文简介
 
