@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "硬件监视器",
+    "description": "在会话标题栏实时显示 GPU、CPU 和内存负载，支持 NVIDIA、AMD 和 Intel GPU。点击可查看详情。在“设置 → 硬件”中可更改位置、颜色和显示内容。",
+    "detail": "docs/zh/README.md"
+  }
+}

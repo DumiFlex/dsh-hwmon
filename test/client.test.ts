@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import type { HwData } from '../src/wire.ts'
 import { fleet } from '../dev/fleet.ts'
 import { cellsFor, fitHeader } from '../src/client/cells.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { dictionaries, en } from '../src/client/locales.ts'
 import { colors, contrast, DEFAULTS, hardToSee, parsePrefs, type Prefs } from '../src/client/prefs.ts'
 import { nextHistory } from '../src/client/store.ts'
 
@@ -247,7 +247,31 @@ test('history: capped, keeps gaps, drops removed GPUs', () => {
   assert.deepEqual(Object.keys(nextHistory(h, fleet('none'))), ['cpu', 'mem'])
 })
 
-test('both languages have every text', () => assert.deepEqual(Object.keys(zh), Object.keys(en)))
+test('every language has every text, with its {places}', () => {
+  const places = (text: string): string[] => (text.match(/\{\w+\}/g) ?? []).sort()
+  for (const [language, texts] of Object.entries(dictionaries)) {
+    assert.deepEqual(Object.keys(texts), Object.keys(en), language)
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      assert.notEqual(texts[key].trim(), '', `${language} ${key}`)
+      assert.deepEqual(places(texts[key]), places(en[key]), `${language} ${key}`)
+    }
+  }
+})
+
+test('every language of dsh has a plugin page: title, description and a README that ships', () => {
+  const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+  const { files } = JSON.parse(read('package.json')) as { files: string[] }
+  assert.ok(files.includes('locale') && files.includes('docs/*/README.md'))
+  for (const language of Object.keys(dictionaries)) {
+    const { meta } = JSON.parse(read(`locale/${language}.json`)) as { meta: Record<string, string> }
+    assert.ok(meta.title && meta.description, language)
+    if (language === 'en') continue
+    assert.equal(meta.detail, `docs/${language}/README.md`)
+    // The same sections, pictures and commands as the English one.
+    const shape = (text: string): unknown => ({ headings: text.match(/^#+ /gm), images: text.match(/[\w-]+\.png/g), code: text.match(/^npx .*|^npm [^#\n]*|allowedHosts.*/gm) })
+    assert.deepEqual(shape(read(meta.detail)), shape(read('README.md')), language)
+  }
+})
 
 test('unloading removes the stylesheet', () => {
   for (const dispose of disposers) dispose?.()

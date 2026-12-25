@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Monitor de hardware",
+    "description": "Carga de GPU, CPU y memoria en directo en el encabezado de la sesión, para GPU de NVIDIA, AMD e Intel. Un clic muestra los detalles. La posición, los colores y el contenido se cambian en Configuración → Hardware.",
+    "detail": "docs/es/README.md"
+  }
+}
