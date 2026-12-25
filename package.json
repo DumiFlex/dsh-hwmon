@@ -1,6 +1,6 @@
 {
   "name": "dsh-hwmon",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Live GPU, CPU and memory load in the DeepSeek Harness web GUI, for NVIDIA, AMD and Intel GPUs.",
   "keywords": [
     "dsh",
