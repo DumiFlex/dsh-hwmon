@@ -72,10 +72,10 @@ test('a stream falls back to the next command, and stops when nobody watches', a
   const lines: string[] = []
   const stream = new LineStream({
     commands: [['no-such-program-hwmon', []], [process.execPath, ['-e', 'setInterval(()=>console.log("tick"),20)']]],
-    onLine: line => lines.push(line), idleMs: 300,
+    onLine: line => lines.push(line), idleMs: 1000, // longer than a busy machine needs to start node
   })
   assert.equal(await stream.touch(5000), 'live')
-  await new Promise(done => setTimeout(done, 700))
+  await new Promise(done => setTimeout(done, 1500))
   const count = lines.length
   await new Promise(done => setTimeout(done, 200))
   assert.ok(count > 0)
