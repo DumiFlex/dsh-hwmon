@@ -123,14 +123,6 @@ To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @d
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how a change gets in, [docs/RELEASING.md](docs/RELEASING.md) how a release is made.
 
-## 中文简介
-
-在 DeepSeek Harness 网页界面中实时显示 GPU、CPU 和内存负载，支持 NVIDIA、AMD 和 Intel 显卡。会话标题栏显示概览，点击即可查看详情，完整视图在右侧栏中打开。可在“设置 → 硬件”中更改位置、颜色、样式和显示内容。无需配置，无需管理员权限，零运行时依赖。
-
-```bash
-npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon
-```
-
 ## Credits
 
 Inspired by [dsh-vitals](https://github.com/JoblessJoe/dsh-vitals) by Johannes Tebbert. dsh-hwmon is a separate implementation.
