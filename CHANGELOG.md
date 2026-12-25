@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-25
+
 - The full view opens in the right sidebar, beside the chat. The Hardware tab is gone, except on a dsh without that sidebar.
 - New Hardware page in Settings: choose the colors, the readout style, what it shows and how the cards look, with a live preview.
 - The readout can move to the Session panel, show in both places, or be turned off.
