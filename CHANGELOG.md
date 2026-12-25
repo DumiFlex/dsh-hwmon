@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The plugin speaks every language dsh offers: English, Chinese, Japanese, Spanish, French, German, Russian and Brazilian Portuguese. Its page under Plugins and the README are translated too.
+
 ## 0.2.0 — 2026-12-25
 
 - The full view opens in the right sidebar, beside the chat. The Hardware tab is gone, except on a dsh without that sidebar.

@@ -54,15 +54,15 @@ function Sparkline({ values, label, color = 'load', t }: { values: readonly (num
       </Line>
       {hover !== null && (
         <span className="dhw-tip" style={{ left: `${Math.min(88, Math.max(12, at))}%` }}>
-          {fmt.pct(values[hover] ?? null)} · {values.length - 1 - hover}{t('ago')}
+          {fmt.pct(values[hover] ?? null, t)} · {t('ago').replace('{n}', String(values.length - 1 - hover))}
         </span>
       )}
     </div>
   )
 }
 
-function Hero({ value, children }: { value: number | null; children: ReactNode }): ReactNode {
-  return <div className="dhw-hero"><span className={value === null ? 'dhw-big na' : 'dhw-big'}>{fmt.pct(value)}</span>{children}</div>
+function Hero({ value, t, children }: { value: number | null; t: T; children: ReactNode }): ReactNode {
+  return <div className="dhw-hero"><span className={value === null ? 'dhw-big na' : 'dhw-big'}>{fmt.pct(value, t)}</span>{children}</div>
 }
 
 function MemoryMeter({ label, used, total, t }: { label: string; used: number | null; total: number | null; t: T }): ReactNode {
@@ -72,7 +72,7 @@ function MemoryMeter({ label, used, total, t }: { label: string; used: number | 
     <div>
       <div className="dhw-meter-top">
         <span className="dhw-sub">{label}{level !== 'ok' && <span className={`dhw-${level}`}> · {t('full')}</span>}</span>
-        <span>{fmt.memory(used, total)}</span>
+        <span>{fmt.memory(used, total, t)}</span>
       </div>
       {p !== null && <span className="dhw-track"><span className="dhw-fill" style={{ width: `${p}%`, background: 'var(--dhw-mem)' }} /></span>}
     </div>
@@ -81,7 +81,7 @@ function MemoryMeter({ label, used, total, t }: { label: string; used: number | 
 
 function Temp({ value, t }: { value: number | null; t: T }): ReactNode {
   const level = fmt.tempLevel(value)
-  return <span className={level === 'ok' ? undefined : `dhw-${level}`}>{fmt.celsius(value)}{level !== 'ok' && ` ${t('hot')}`}</span>
+  return <span className={level === 'ok' ? undefined : `dhw-${level}`}>{fmt.celsius(value, t)}{level !== 'ok' && ` ${t('hot')}`}</span>
 }
 
 function GpuName({ gpu, nickname, t }: { gpu: GpuStat; nickname: string | undefined; t: T }): ReactNode {
@@ -112,14 +112,14 @@ export function GpuCard({ gpu, history, t }: { gpu: GpuStat; history: readonly (
         <GpuName gpu={gpu} nickname={nickname} t={t} />
         <span className="dhw-sub dhw-end" style={{ maxWidth: '50%' }}>{nickname ? gpu.name : VENDOR[gpu.vendor]}</span>
       </div>
-      <Hero value={gpu.util}><Sparkline values={history} label={nickname ?? gpu.name} t={t} /></Hero>
+      <Hero value={gpu.util} t={t}><Sparkline values={history} label={nickname ?? gpu.name} t={t} /></Hero>
       <MemoryMeter label={gpu.notes.includes('shared-memory') ? t('memory') : 'VRAM'} used={gpu.memUsedMb} total={gpu.memTotalMb} t={t} />
       {details && (
         <dl className="dhw-stats">
           <div><dt>{t('temp')}</dt><dd><Temp value={gpu.tempC} t={t} /></dd></div>
-          <div><dt>{t('power')}</dt><dd>{fmt.power(gpu)}</dd></div>
-          <div><dt>{t('fan')}</dt><dd>{fmt.fan(gpu)}</dd></div>
-          <div><dt>{t('clock')}</dt><dd>{fmt.clock(gpu.clockMhz)}</dd></div>
+          <div><dt>{t('power')}</dt><dd>{fmt.power(gpu, t)}</dd></div>
+          <div><dt>{t('fan')}</dt><dd>{fmt.fan(gpu, t)}</dd></div>
+          <div><dt>{t('clock')}</dt><dd>{fmt.clock(gpu.clockMhz, t)}</dd></div>
         </dl>
       )}
       {gpu.notes.length > 0 && <div>{gpu.notes.map(note => <p key={note} className="dhw-note">{t(`note.${note}` as Key)}</p>)}</div>}
@@ -132,16 +132,16 @@ function CpuCard({ cpu, history, t }: { cpu: HwData['cpu']; history: readonly (n
   return (
     <section className="dhw-card" aria-label="CPU">
       <div className="dhw-head"><span className="dhw-name">CPU</span><span className="dhw-sub dhw-end" style={{ maxWidth: '75%' }}>{cpu.model}</span></div>
-      <Hero value={cpu.total}><Sparkline values={history} label="CPU" t={t} /></Hero>
+      <Hero value={cpu.total} t={t}><Sparkline values={history} label="CPU" t={t} /></Hero>
       <div>
         <div className="dhw-meter-top">
           <span className="dhw-sub">{t('cores')} · {cpu.cores.length}</span>
           {cpu.tempC !== null && <Temp value={cpu.tempC} t={t} />}
         </div>
         {cores && (
-          <div className="dhw-cores" role="img" aria-label={`${t('cores')}: ${cpu.cores.map(fmt.pct).join(', ')}`}>
+          <div className="dhw-cores" role="img" aria-label={`${t('cores')}: ${cpu.cores.map(load => fmt.pct(load, t)).join(', ')}`}>
             {cpu.cores.map((load, i) => (
-              <span key={i} className="dhw-core" title={`${t('cores')} ${i}: ${fmt.pct(load)}`}>
+              <span key={i} className="dhw-core" title={`${t('cores')} ${i}: ${fmt.pct(load, t)}`}>
                 <span className="dhw-fill" style={{ height: `${load}%`, background: 'var(--dhw-load)' }} />
               </span>
             ))}
@@ -165,7 +165,7 @@ export function Cards({ t }: { t: T }): ReactNode {
       <CpuCard cpu={data.cpu} history={history.cpu ?? []} t={t} />
       <section className="dhw-card" aria-label={t('memory')}>
         <div className="dhw-head"><span className="dhw-name">{t('memory')}</span></div>
-        <Hero value={fmt.share(data.mem.usedMb, data.mem.totalMb)}><Sparkline values={history.mem ?? []} label={t('memory')} color="mem" t={t} /></Hero>
+        <Hero value={fmt.share(data.mem.usedMb, data.mem.totalMb)} t={t}><Sparkline values={history.mem ?? []} label={t('memory')} color="mem" t={t} /></Hero>
         <MemoryMeter label={t('used')} used={data.mem.usedMb} total={data.mem.totalMb} t={t} />
       </section>
     </div>

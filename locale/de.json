@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hardware-Monitor",
+    "description": "Auslastung von GPU, CPU und Speicher live in der Kopfzeile der Sitzung, für GPUs von NVIDIA, AMD und Intel. Ein Klick zeigt die Details. Position, Farben und Inhalt ändern Sie unter Einstellungen → Hardware.",
+    "detail": "docs/de/README.md"
+  }
+}

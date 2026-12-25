@@ -28,7 +28,8 @@ button.dhw-name:hover{text-decoration:underline dotted;text-underline-offset:3px
 .dhw-spark{position:relative;flex:1;min-width:0;height:44px;border-radius:4px}
 .dhw-spark svg{display:block;width:100%;height:100%;overflow:visible}
 .dhw-tip{position:absolute;top:-22px;transform:translateX(-50%);background:var(--dhw-text);color:var(--dhw-card);font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
-.dhw-meter-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}
+.dhw-meter-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.dhw-meter-top>:last-child{white-space:nowrap}
 .dhw-track{display:block;height:8px;border-radius:4px;background:var(--dhw-track);overflow:hidden}
 .dhw-fill{display:block;height:100%;border-radius:inherit;transition:width .4s ease,height .4s ease}
 .dhw-stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 12px;margin:0}

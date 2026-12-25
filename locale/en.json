@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hardware Monitor",
+    "description": "Live GPU, CPU and memory load in the session header, for NVIDIA, AMD and Intel GPUs. Press it for the details. Change its place, colors and content under Settings → Hardware."
+  }
+}
