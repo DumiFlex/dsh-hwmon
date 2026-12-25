@@ -21,6 +21,8 @@ export function power(g: GpuStat): string {
   return g.powerPct === null ? NA : `${Math.round(g.powerPct)}%`
 }
 
+/** The short form, without the limit. */
+export const watts = (g: GpuStat): string => power({ ...g, powerLimitW: null })
 export const fan = (g: GpuStat): string => (g.fanPct !== null ? pct(g.fanPct) : g.fanRpm !== null ? `${Math.round(g.fanRpm)} rpm` : NA)
 export const clock = (mhz: number | null): string => (mhz === null ? NA : `${(mhz / 1000).toFixed(2)} GHz`)
 
