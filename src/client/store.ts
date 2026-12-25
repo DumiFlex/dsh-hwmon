@@ -19,6 +19,7 @@ export interface HwState {
 
 let state: HwState = { data: null, error: null, history: {} }
 const listeners = new Set<() => void>()
+const followers = new Set<(data: HwData) => void>()
 let timer: ReturnType<typeof setInterval> | undefined
 let busy = false
 
@@ -40,6 +41,7 @@ async function poll(): Promise<void> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = await res.json() as HwData
     state = { data, error: null, history: nextHistory(state.history, data) }
+    for (const follow of followers) follow(data)
   } catch (e) {
     state = { ...state, error: (e as Error).message }
   } finally {
@@ -58,6 +60,12 @@ function subscribe(notify: () => void): () => void {
     listeners.delete(notify)
     if (listeners.size === 0) clearInterval(timer)
   }
+}
+
+/** Hears every reading, without asking for any: it reads along while something is on the page. */
+export function listen(follow: (data: HwData) => void): () => void {
+  followers.add(follow)
+  return () => { followers.delete(follow) }
 }
 
 export const useHardware = (): HwState => useSyncExternalStore(subscribe, () => state, () => state)

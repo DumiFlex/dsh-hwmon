@@ -10,6 +10,7 @@ import { fleet } from '../dev/fleet.ts'
 import { cellsFor, fitHeader } from '../src/client/cells.ts'
 import { dictionaries, en } from '../src/client/locales.ts'
 import { colors, contrast, DEFAULTS, hardToSee, parsePrefs, type Prefs } from '../src/client/prefs.ts'
+import { watcher, type News } from '../src/client/mascots.ts'
 import { nextHistory } from '../src/client/store.ts'
 
 const require = createRequire(import.meta.url)
@@ -44,6 +45,7 @@ const disposers: (() => void)[] = []
 // dsh parts that arrive after the plugin, as in a real page load.
 let startSidebar = (): void => {}
 let startPanel = (): void => {}
+let startMascots = (_: unknown): void => {}
 const opened: string[] = []
 ;(window as unknown as Record<string, unknown>).__ModuleLoader__ = {
   load: ({ id, factory }: { id: string; factory: (r: NodeJS.Require) => { apply: (ctx: unknown) => void } }) => {
@@ -62,7 +64,8 @@ const opened: string[] = []
     factory(require).apply({
       effect, slots,
       locale: { bind: () => (key: keyof typeof en) => en[key], register: () => () => {} },
-      inject: (_: string[], run: (side: unknown) => void) => {
+      inject: (names: string[], run: (side: unknown) => void) => {
+        if (names.includes('pixelMascots')) { startMascots = pixelMascots => run({ effect, pixelMascots }); return }
         startSidebar = () => run({ effect, slots, sidebarRight: { openTab: (kind: string) => opened.push(kind) }, sidebarRightTabs: { register: () => () => {} } })
       },
     })
@@ -271,6 +274,49 @@ test('every language of dsh has a plugin page: title, description and a README t
     const shape = (text: string): unknown => ({ headings: text.match(/^#+ /gm), images: text.match(/[\w-]+\.png/g), code: text.match(/^npx .*|^npm [^#\n]*|allowedHosts.*/gm) })
     assert.deepEqual(shape(read(meta.detail)), shape(read('README.md')), language)
   }
+})
+
+const at = (tempC: number | null, usedMb = 1000): HwData => {
+  const data = fleet('single')
+  return { ...data, cpu: { ...data.cpu, tempC: null }, mem: { usedMb, totalMb: 10000 }, gpus: [{ ...data.gpus[0]!, tempC }] }
+}
+
+test('mascots: they hear once that something is hot, and when it is over', () => {
+  const heard: News[] = []
+  let there = false
+  const look = watcher(key => en[key], () => 'Big one', news => { if (there) heard.push(news); return there })
+  const seconds = (n: number, data: HwData): void => { for (let i = 0; i < n; i++) look(data) }
+  seconds(4, at(88))
+  seconds(1, at(60))
+  seconds(4, at(88))
+  there = true
+  assert.equal(heard.length, 0, 'a spike is not news')
+  there = false
+  seconds(3, at(88))
+  there = true
+  seconds(9, at(89))
+  assert.deepEqual(heard.splice(0), [{ trick: 'sweat', text: 'Big one is at 89°C!' }], 'told as soon as somebody listens')
+  seconds(3, at(78))
+  assert.equal(heard.length, 0, 'not cool yet')
+  seconds(3, at(70))
+  assert.deepEqual(heard.splice(0), [{ trick: 'cool', text: 'Phew. Big one is down to 70°C' }])
+  seconds(9, at(null, 9700))
+  seconds(9, at(null, 5000))
+  assert.deepEqual(heard.map(n => n.trick), ['full'])
+})
+
+test('mascots: what we bring is taken out with us, and readings reach them', async () => {
+  const reacted: string[] = []
+  let removed = 0
+  let brought: { id: string; name: string } | undefined
+  const before = disposers.length
+  startMascots({ add: (d: typeof brought) => { brought = d; return { react: (what: string) => { reacted.push(what); return true }, remove: () => { removed++ } } } })
+  assert.equal(brought?.name, en['mascot.from'])
+  await show(HEADER, () => at(91))
+  for (let i = 0; i < 6; i++) { await act(async () => intervals.forEach(fn => fn())); await settle() }
+  assert.deepEqual(reacted, ['sweat'])
+  disposers.splice(before).forEach(stop => stop())
+  assert.equal(removed, 1)
 })
 
 test('unloading removes the stylesheet', () => {

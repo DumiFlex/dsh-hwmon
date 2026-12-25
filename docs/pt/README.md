@@ -61,6 +61,8 @@ As configurações ficam no seu navegador. Um dsh mais antigo, sem painel da ses
 
 Funciona junto com o [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). Esse plug-in esconde o lado direito do cabeçalho até o ponteiro estar sobre o chat. Para manter o indicador à vista, mova-o para o painel da sessão.
 
+Com o [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (mais novo que a 1.2.1), seus mascotes suam quando uma GPU ou a CPU esquenta e avisam quando a memória está quase cheia. Eles acompanham as leituras enquanto o indicador ou a visão completa está na página. Também ganham um boné com hélice, um cooler e um pente de RAM para petiscar. Se não quiser isso, desative nas configurações dos mascotes, na aba Mascotes.
+
 ## O que pode ser lido e onde
 
 | | Carga | Memória | Temperatura | Potência | Ventoinha | Frequência |

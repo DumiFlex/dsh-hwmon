@@ -61,6 +61,8 @@ npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon
 
 可与 [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style) 一起使用。该插件会隐藏标题栏右侧，直到指针移到聊天区域上。若想让概览始终可见，请将它移到会话面板。
 
+安装 [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots)（需高于 1.2.1）后，GPU 或 CPU 发烫时宠物会流汗，内存快满时也会提醒你。只有概览或完整视图显示在页面上时，它们才会读取数据。它们还会得到竹蜻蜓帽、机箱风扇和可以当零食的内存条。如果不想要，可在宠物设置的“宠物”标签页中关闭。
+
 ## 各平台可读取的数据
 
 | | 负载 | 显存 | 温度 | 功耗 | 风扇 | 频率 |

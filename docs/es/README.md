@@ -61,6 +61,8 @@ Los ajustes se guardan en su navegador. Un dsh más antiguo, sin panel de la ses
 
 Funciona junto con [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). Ese complemento oculta la parte derecha del encabezado hasta que el puntero está sobre el chat. Para tener el indicador siempre a la vista, muévalo al panel de la sesión.
 
+Con [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (posterior a 1.2.1), sus mascotas sudan cuando una GPU o la CPU se calienta y avisan cuando la memoria está casi llena. Leen los datos mientras el indicador o la vista completa está en la página. También reciben una gorra con hélice, un ventilador y un módulo de RAM para picar. Si no lo quiere, desactívelo en los ajustes de las mascotas, en la pestaña Mascotas.
+
 ## Qué se puede leer y dónde
 
 | | Carga | Memoria | Temperatura | Potencia | Ventilador | Frecuencia |
