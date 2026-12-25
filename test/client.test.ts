@@ -7,13 +7,15 @@ import { JSDOM } from 'jsdom'
 import type { ReactNode } from 'react'
 import type { HwData } from '../src/wire.ts'
 import { fleet } from '../dev/fleet.ts'
+import { cellsFor, fitHeader } from '../src/client/cells.ts'
 import { en, zh } from '../src/client/locales.ts'
+import { colors, contrast, DEFAULTS, hardToSee, parsePrefs, type Prefs } from '../src/client/prefs.ts'
 import { nextHistory } from '../src/client/store.ts'
 
 const require = createRequire(import.meta.url)
 const bundle = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
 
-const dom = new JSDOM('<!doctype html><body><button role="tab">Hardware</button><div id="root"></div></body>', { url: 'http://localhost/', pretendToBeVisual: true })
+const dom = new JSDOM('<!doctype html><body><div id="root"></div></body>', { url: 'http://localhost/', pretendToBeVisual: true })
 const { window } = dom
 const { document } = window
 Object.assign(globalThis, { window, document, localStorage: window.localStorage, IS_REACT_ACT_ENVIRONMENT: true })
@@ -30,18 +32,38 @@ globalThis.clearInterval = (() => { intervals = [] }) as typeof clearInterval
 const { act, createElement } = require('react') as typeof import('react')
 const { createRoot } = require('react-dom/client') as typeof import('react-dom/client')
 
+const HEADER = 'conversation.session.header.utilities'
+const PANEL = 'conversation.session.panel.section'
+const TAB = 'conversation.view'
+const SIDE = 'sidebar.right.pane.tab'
+const SETTINGS = 'settings.section'
+
 type View = (props: { t: (key: keyof typeof en) => string }) => ReactNode
 const views: Record<string, View> = {}
 const disposers: (() => void)[] = []
+// dsh parts that arrive after the plugin, as in a real page load.
+let startSidebar = (): void => {}
+let startPanel = (): void => {}
+const opened: string[] = []
 ;(window as unknown as Record<string, unknown>).__ModuleLoader__ = {
   load: ({ id, factory }: { id: string; factory: (r: NodeJS.Require) => { apply: (ctx: unknown) => void } }) => {
     assert.equal(id, 'dsh-hwmon')
+    const slots = {
+      inject: (name: string, run: () => () => void) => {
+        if (name === PANEL) { startPanel = run; return () => {} }
+        return run()
+      },
+      register: (options: { name: string }, view: View) => {
+        views[options.name] = view
+        return () => { delete views[options.name] }
+      },
+    }
+    const effect = (run: () => () => void): void => { disposers.push(run()) }
     factory(require).apply({
-      effect: (run: () => () => void) => { disposers.push(run()) },
+      effect, slots,
       locale: { bind: () => (key: keyof typeof en) => en[key], register: () => () => {} },
-      slots: {
-        inject: (_: string, run: () => void) => { run(); return () => {} },
-        register: (options: { name: string }, view: View) => { views[options.name] = view },
+      inject: (_: string[], run: (side: unknown) => void) => {
+        startSidebar = () => run({ effect, slots, sidebarRight: { openTab: (kind: string) => opened.push(kind) }, sidebarRightTabs: { register: () => () => {} } })
       },
     })
   },
@@ -60,36 +82,47 @@ async function show(slot: string, data: () => HwData): Promise<string> {
 }
 afterEach(async () => { await act(async () => root?.unmount()); root = undefined })
 
-const HEADER = 'conversation.session.header.utilities'
-const TAB = 'conversation.view'
+const click = (el: Element | null | undefined): Promise<void> => act(async () => { (el as HTMLElement).click() })
+const option = (label: string): HTMLInputElement =>
+  [...container.querySelectorAll('label')].find(l => l.textContent === label)!.querySelector('input')!
+const stylesheet = (): string => document.querySelector('style[data-plugin="dsh-hwmon"]')!.textContent!
+const saved = (): Prefs => JSON.parse(localStorage.getItem('dsh-hwmon.prefs')!)
 
-test('registers both views and one stylesheet', () => {
-  assert.deepEqual(Object.keys(views).sort(), [HEADER, TAB].sort())
+test('an older dsh: the full view is a tab, and settings offer only what exists', async () => {
+  assert.deepEqual(Object.keys(views).sort(), [HEADER, SETTINGS, TAB].sort())
   assert.equal(document.querySelectorAll('style[data-plugin="dsh-hwmon"]').length, 1)
+  const text = await show(SETTINGS, () => fleet('single'))
+  assert.ok(!text.includes(en['place.panel']) && !text.includes(en.press))
 })
 
-test('tab: one card per GPU of any vendor, plus CPU and memory', async () => {
-  const text = await show(TAB, () => fleet('mixed'))
+test('the sidebar replaces the tab, and the Session panel is used when dsh has it', () => {
+  startSidebar()
+  startPanel()
+  assert.deepEqual(Object.keys(views).sort(), [HEADER, PANEL, SETTINGS, SIDE].sort())
+})
+
+test('full view: one card per GPU of any vendor, plus CPU and memory', async () => {
+  const text = await show(SIDE, () => fleet('mixed'))
   for (const part of ['RTX 5090', 'RX 9070 XT', 'B580', 'CPU', 'Memory']) assert.ok(text.includes(part), part)
   assert.equal(container.querySelectorAll('.dhw-card').length, 5)
   assert.match(text, /38%/, 'power as a percentage where watts are unknown')
 })
 
-test('tab: missing readings say n/a and why', async () => {
-  const text = await show(TAB, () => fleet('limited'))
+test('full view: missing readings say n/a and why', async () => {
+  const text = await show(SIDE, () => fleet('limited'))
   const card = container.querySelector('[aria-label="GeForce GTX 1080"]')!
   assert.equal(card.querySelector('.dhw-big')!.textContent, 'n/a')
   assert.ok(text.includes(en['note.nvidia-smi-missing']) && text.includes(en['note.intel-own-processes']))
 })
 
-test('tab: "starting" and "no GPU" are different messages', async () => {
-  assert.ok((await show(TAB, () => fleet('starting'))).includes(en.warming))
+test('full view: "starting" and "no GPU" are different messages', async () => {
+  assert.ok((await show(SIDE, () => fleet('starting'))).includes(en.warming))
   await act(async () => root?.unmount())
-  assert.ok((await show(TAB, () => fleet('none'))).includes(en.noGpu))
+  assert.ok((await show(SIDE, () => fleet('none'))).includes(en.noGpu))
 })
 
-test('tab: a failed poll keeps the last reading and says so', async () => {
-  await show(TAB, () => fleet('single'))
+test('full view: a failed poll keeps the last reading and says so', async () => {
+  await show(SIDE, () => fleet('single'))
   respond = () => { throw new Error('offline') }
   await act(async () => intervals.forEach(fn => fn()))
   await settle()
@@ -97,7 +130,7 @@ test('tab: a failed poll keeps the last reading and says so', async () => {
 })
 
 test('nickname: saved, shown, and removed when emptied', async () => {
-  await show(TAB, () => fleet('single'))
+  await show(SIDE, () => fleet('single'))
   const rename = async (value: string): Promise<void> => {
     await act(async () => container.querySelector<HTMLElement>('button.dhw-name')!.click())
     const input = container.querySelector('input')!
@@ -117,7 +150,93 @@ test('nickname: saved, shown, and removed when emptied', async () => {
 test('header: CPU, GPU and VRAM for one card; load only for several', async () => {
   assert.match(await show(HEADER, () => fleet('single')), /^CPU\d+%GPU\d+%VRAM97%$/)
   await act(async () => root?.unmount())
-  assert.match(await show(HEADER, () => fleet('many')), /^CPU\d+%GPU0\d+%GPU1\d+%GPU2\d+%\+5$/)
+  assert.match(await show(HEADER, () => fleet('many')), /^CPU\d+%GPU0\d+%GPU1\d+%\+6$/)
+})
+
+test('header: what does not fit is dropped whole, except GPUs, which are counted', () => {
+  const cells = (gpus: 'mixed' | 'many' | 'single') => cellsFor(fleet(gpus), { ...DEFAULTS, items: { cpu: true, gpu: true, vram: true, ram: true, temp: true, power: true } }, {}, key => en[key])
+  const fit = (gpus: 'mixed' | 'many' | 'single', room: number): string => {
+    const { shown, more } = fitHeader(cells(gpus), room)
+    return shown.map(c => c.label).join(' ') + (more ? ` +${more}` : '')
+  }
+  assert.equal(fit('single', 9), 'CPU GPU VRAM RAM Temp Power')
+  assert.equal(fit('single', 3), 'CPU GPU VRAM')
+  assert.equal(fit('mixed', 5), 'CPU GPU0 GPU1 GPU2', 'no half set of VRAM, and nothing less important instead')
+  assert.equal(fit('many', 4), 'CPU GPU0 GPU1 GPU2 +5')
+  assert.equal(fit('mixed', 1), 'CPU +3')
+})
+
+test('readout: hiding a GPU keeps the numbers of the others', () => {
+  const labels = cellsFor(fleet('mixed'), { ...DEFAULTS, hiddenGpus: ['0000:01:00.0'] }, {}, key => en[key]).map(c => c.label)
+  assert.deepEqual(labels, ['CPU', 'GPU1', 'VRAM1', 'GPU2', 'VRAM2'])
+})
+
+test('settings: position, style, items and colours apply and are saved', async () => {
+  await show(SETTINGS, () => fleet('mixed'))
+  await click(option(en['place.panel']))
+  await click(option(en['style.graph']))
+  await click(option(en['item.ram']))
+  await click(option(en['palette.pink']))
+  assert.equal(saved().place, 'panel')
+  assert.match(stylesheet(), /--dhw-load:#c2185b/)
+  assert.ok(container.querySelector('.dhw-preview .dhw-mini'))
+  await act(async () => root?.unmount())
+  assert.equal(await show(HEADER, () => fleet('mixed')), '')
+  await act(async () => root?.unmount())
+  assert.match(await show(PANEL, () => fleet('mixed')), /^CPU.*GPU0.*VRAM0.*GPU1.*VRAM1.*GPU2.*VRAM2.*RAM\d+%$/)
+})
+
+test('settings: a custom colour warns for the theme it is weak in', async () => {
+  await show(SETTINGS, () => fleet('single'))
+  await click(option(en['palette.custom']))
+  const load = container.querySelector<HTMLInputElement>('input[type=color]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(load, '#ffee00')
+    load.dispatchEvent(new window.Event('input', { bubbles: true }))
+  })
+  assert.match(stylesheet(), /--dhw-load:#ffee00/)
+  assert.ok(container.textContent!.includes(en['hard.light']) && !container.textContent!.includes(en['hard.dark']))
+})
+
+test('settings: card parts can be hidden', async () => {
+  await show(SETTINGS, () => fleet('single'))
+  await click(option(en['card.graphs']))
+  await click(option(en['card.details']))
+  await click(option(en['card.cores']))
+  await act(async () => root?.unmount())
+  await show(SIDE, () => fleet('single'))
+  assert.equal(container.querySelectorAll('.dhw-spark, .dhw-stats, .dhw-cores').length, 0)
+  assert.equal(container.querySelectorAll('.dhw-card').length, 3)
+})
+
+test('pressing the readout can open the sidebar directly; reset undoes everything', async () => {
+  await show(SETTINGS, () => fleet('single'))
+  await click(option(en['press.sidebar']))
+  await act(async () => root?.unmount())
+  await show(PANEL, () => fleet('single'))
+  await click(container.querySelector('.dhw-chip'))
+  assert.deepEqual(opened, ['dsh-hwmon'])
+  await act(async () => root?.unmount())
+  await show(SETTINGS, () => fleet('single'))
+  await click(container.querySelector('.dhw-reset'))
+  assert.deepEqual(saved(), DEFAULTS)
+})
+
+test('stored settings: broken fields fall back alone', () => {
+  assert.deepEqual(parsePrefs(null), DEFAULTS)
+  assert.deepEqual(parsePrefs('nonsense'), DEFAULTS)
+  assert.deepEqual(parsePrefs({ place: 'moon', style: 'graph', load: 'red;}*{display:none', items: { ram: true, cpu: 'yes' }, hiddenGpus: [1, 'a'], cards: null }),
+    { ...DEFAULTS, style: 'graph', items: { ...DEFAULTS.items, ram: true }, hiddenGpus: ['a'] })
+})
+
+test('presets are visible in both themes, also on the darkest and warmest card', () => {
+  assert.equal(contrast('#000000', '#ffffff'), 21)
+  assert.deepEqual(hardToSee('#777777'), [])
+  for (const palette of ['green', 'violet', 'pink'] as const) {
+    const { light, dark } = colors({ ...DEFAULTS, palette })
+    for (const c of light) assert.ok(contrast(c, '#f7f1e3') >= 3, `${palette} ${c}`)
+    for (const c of dark) assert.ok(contrast(c, '#26221e') >= 3, `${palette} ${c}`)
+  }
 })
 
 test('history: capped, keeps gaps, drops removed GPUs', () => {

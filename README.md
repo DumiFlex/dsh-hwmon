@@ -9,7 +9,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/hardware-tab-light.png">
-  <img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/hardware-tab.png" alt="The Hardware tab with an NVIDIA, an AMD and an Intel GPU, the CPU and memory">
+  <img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/hardware-tab.png" alt="The full view in the right sidebar, with an NVIDIA, an AMD and an Intel GPU, the CPU and memory">
 </picture>
 <p align="center"><sub>Screenshots show simulated readings in the real dsh interface.</sub></p>
 
@@ -25,20 +25,40 @@ To remove it, run the same command with `remove` instead of `add`.
 
 ## What you get
 
-**In the session header:** CPU, GPU and VRAM at a glance, on every tab.
+**In the session header:** CPU, GPU and VRAM at a glance.
 
 <img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/header.png" width="353" alt="CPU 47%, GPU 67%, VRAM 97%">
 
-**One press away:** the details open below it, without leaving the chat. **Full view** goes to the Hardware tab.
+**One press away:** the details open below it. **Full view** opens them in the right sidebar, beside the chat. You can also open it there from the + menu.
 
 <img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/popover.png" alt="Details open below the header while the chat stays visible">
 
 - Every GPU in the machine, in any mix of vendors, each with a two-minute load graph, memory, temperature, power, fan and clock
 - CPU load overall and per core, and memory in use
 - Nicknames: click a GPU's name to change it
-- Light and dark theme, English and Simplified Chinese
+- Follows dsh's light and dark theme, English and Simplified Chinese
 - `n/a` with the reason when a value cannot be read, never a made-up zero
 - No runtime dependencies and no admin rights
+
+## Make it yours
+
+**Settings → Hardware** changes how it looks, with a live preview.
+
+<img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/settings.png" alt="The Hardware page in Settings, with a preview, position, colors and readout style">
+
+- **Position:** the header, dsh's Session panel, both, or nowhere
+- **Press:** opens the popover or goes straight to the sidebar
+- **Colors:** three presets, your theme's accent, or your own two colors, with a warning if one is hard to see
+- **Readout:** bars, numbers only or mini graphs, and which of CPU, GPU, VRAM, RAM, temperature and power it shows, for which GPUs
+- **Cards:** compact, and with or without graphs, details and CPU cores
+
+In the Session panel, each item gets its own line:
+
+<img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/.github/assets/panel.png" width="300" alt="CPU, GPU and VRAM bars in the Session panel">
+
+Settings are kept in your browser. An older dsh without a Session panel or right sidebar leaves out what needs them, and shows the full view as a tab.
+
+It works together with [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). That plugin hides the right side of the header until the pointer is over the chat. To keep the readout in sight, move it to the Session panel.
 
 ## What can be read where
 
@@ -57,7 +77,7 @@ To remove it, run the same command with `remove` instead of `add`.
 CPU temperature is available on Linux only.
 
 > [!NOTE]
-> Tested on real hardware with an NVIDIA GPU on Windows 11, including the vendor-neutral Windows reader, using dsh 0.3.0-rc.4. The AMD, Intel, Linux and macOS readers are tested against sample data. If you have such a machine, a [report](https://github.com/DumiFlex/dsh-hwmon/issues) of what works or not is very welcome.
+> Tested on real hardware with an NVIDIA GPU on Windows 11, including the vendor-neutral Windows reader, using dsh 0.3.0-rc.4. The interface is also tested in dsh 0.2.0-rc.1. The AMD, Intel, Linux and macOS readers are tested against sample data. If you have such a machine, a [report](https://github.com/DumiFlex/dsh-hwmon/issues) of what works or not is very welcome.
 
 <details>
 <summary><b>Where the numbers come from</b></summary>
@@ -73,7 +93,7 @@ CPU temperature is available on Linux only.
 `nvidia-smi` and the Windows reader (a PowerShell process) run only while a dsh page is open, and stop about ten seconds after the last one closes.
 </details>
 
-## Settings
+## Behind a domain name
 
 You need this only if you open dsh through a domain name, for example behind a reverse proxy. In the profile's `cordis.patch.yml`:
 
@@ -105,7 +125,7 @@ To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @d
 
 ## 中文简介
 
-在 DeepSeek Harness 网页界面中实时显示 GPU、CPU 和内存负载，支持 NVIDIA、AMD 和 Intel 显卡。会话标题栏显示概览，点击即可查看详情，另有完整的“硬件”标签页。无需配置，无需管理员权限，零运行时依赖。
+在 DeepSeek Harness 网页界面中实时显示 GPU、CPU 和内存负载，支持 NVIDIA、AMD 和 Intel 显卡。会话标题栏显示概览，点击即可查看详情，完整视图在右侧栏中打开。可在“设置 → 硬件”中更改位置、颜色、样式和显示内容。无需配置，无需管理员权限，零运行时依赖。
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon

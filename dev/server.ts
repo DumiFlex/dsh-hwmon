@@ -10,7 +10,9 @@ body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px system-u
 --dsw-alias-bg-base:#fff;--dsw-alias-bg-layer-1:#fff;--dsw-alias-label-primary:#1c1c1e;color-scheme:light}
 body[data-ds-dark-theme]{--dsw-alias-bg-base:#151517;--dsw-alias-bg-layer-1:#232324;--dsw-alias-label-primary:#f2f2f4;color-scheme:dark}
 #root{display:contents}header{display:flex;gap:10px;align-items:center;padding:8px 16px}nav{padding:0 16px;border-bottom:1px solid #8883}
-nav button{border:0;background:none;color:inherit;padding:8px;opacity:.6}nav [aria-selected=true]{opacity:1;border-bottom:2px solid}main{flex:1;min-height:0}</style>
+nav button{border:0;background:none;color:inherit;padding:8px;opacity:.6}nav [aria-selected=true]{opacity:1;border-bottom:2px solid}main{flex:1;min-height:0;display:flex;gap:16px}main>p{flex:1;padding:16px}
+.panel{width:280px;padding:10px 14px;border:1px solid #8883;border-radius:12px;align-self:start}h2{font-size:12px;margin:0 0 6px}.panel:not(:has(button)){display:none}
+aside{width:620px;max-width:50%;border-left:1px solid #8883;display:flex;flex-direction:column}aside>div{flex:1;min-height:0;overflow:auto}.settings{padding:16px}</style>
 <div id="root"></div><script type="module" src="/preview.js"></script>`
 
 const pages = new Set<ServerResponse>()
