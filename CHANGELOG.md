@@ -1,13 +1,15 @@
 # Changelog
 
-## 0.1.0 (2026-12-24)
+## Unreleased
 
+- The full view opens in the right sidebar, beside the chat. The Hardware tab is gone, except on a dsh without that sidebar.
+- New Hardware page in Settings: choose the colors, the readout style, what it shows and how the cards look, with a live preview.
+- The readout can move to the Session panel, show in both places, or be turned off.
+- The header readout adapts to the space it has, so nothing is cut off.
+- With dsh-claude-style, the popover stays visible when the pointer leaves the chat.
+- On dsh 0.2, the popover is no longer empty.
 
-### Features
+## 0.1.0 — 2026-12-24
 
-* hardware monitor for NVIDIA, AMD and Intel GPUs ([6f9d82c](https://github.com/DumiFlex/dsh-hwmon/commit/6f9d82cd5556f886ec6fb33c8cb9063b9e24d735))
-
-
-### Bug Fixes
-
-* run Windows helper programs by full path ([#2](https://github.com/DumiFlex/dsh-hwmon/issues/2)) ([beac4bd](https://github.com/DumiFlex/dsh-hwmon/commit/beac4bdcb3c5926d1691e9baad0ddefe5778dfdd))
+- The first version: live GPU, CPU and memory load for NVIDIA, AMD and Intel GPUs.
+- Windows helper programs are run by their full path.

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { HwData } from '../wire.ts'
+import { share } from './format.ts'
 
 const URL = '/plugins/dsh-hwmon/data'
 const POLL_MS = 1000
@@ -12,7 +13,7 @@ export interface HwState {
   data: HwData | null
   /** Set while polls fail; `data` is then the last good reading. */
   error: string | null
-  /** Percentages, oldest first: 'cpu', 'mem' and one entry per GPU id. */
+  /** Percentages, oldest first: 'cpu', 'mem', and load and memory per GPU. */
   history: Readonly<Record<string, readonly (number | null)[]>>
 }
 
@@ -21,9 +22,14 @@ const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setInterval> | undefined
 let busy = false
 
+export const vramKey = (id: string): string => `${id} vram`
+
 export function nextHistory(old: HwState['history'], data: HwData): HwState['history'] {
   const add = (key: string, value: number | null): [string, (number | null)[]] => [key, [...(old[key] ?? []), value].slice(-HISTORY)]
-  return Object.fromEntries([add('cpu', data.cpu.total), add('mem', (data.mem.usedMb / data.mem.totalMb) * 100), ...data.gpus.map(g => add(g.id, g.util))])
+  return Object.fromEntries([
+    add('cpu', data.cpu.total), add('mem', share(data.mem.usedMb, data.mem.totalMb)),
+    ...data.gpus.flatMap(g => [add(g.id, g.util), add(vramKey(g.id), share(g.memUsedMb, g.memTotalMb))]),
+  ])
 }
 
 async function poll(): Promise<void> {
