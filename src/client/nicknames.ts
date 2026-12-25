@@ -13,4 +13,5 @@ export function setNickname(id: string, name: string): void {
   store.set(name.trim() ? { ...rest, [id]: name.trim() } : rest)
 }
 
+export const nicknames = store.get
 export const useNicknames = store.use

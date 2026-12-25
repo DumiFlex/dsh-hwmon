@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Moniteur matériel",
+    "description": "Charge du GPU, du CPU et de la mémoire en direct dans l’en-tête de la session, pour les GPU NVIDIA, AMD et Intel. Un clic affiche les détails. L’emplacement, les couleurs et le contenu se règlent dans Paramètres → Matériel.",
+    "detail": "docs/fr/README.md"
+  }
+}

@@ -1,10 +1,11 @@
 <p align="center"><img src="https://raw.githubusercontent.com/DumiFlex/dsh-hwmon/main/icon.svg" width="72" alt=""></p>
 <h1 align="center">dsh-hwmon</h1>
 <p align="center">Live GPU, CPU and memory load inside <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>,<br>for NVIDIA, AMD and Intel GPUs.</p>
+<p align="center"><b>English</b> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/zh/README.md">中文</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/ja/README.md">日本語</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/es/README.md">Español</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/fr/README.md">Français</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/de/README.md">Deutsch</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/ru/README.md">Русский</a> · <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/pt/README.md">Português</a></p>
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-hwmon"><img src="https://img.shields.io/npm/v/dsh-hwmon?color=0aac23" alt="npm version"></a>
   <a href="https://github.com/DumiFlex/dsh-hwmon/actions/workflows/ci.yml"><img src="https://github.com/DumiFlex/dsh-hwmon/actions/workflows/ci.yml/badge.svg?branch=dev" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/DumiFlex/dsh-hwmon?color=0aac23" alt="MIT license"></a>
+  <a href="https://github.com/DumiFlex/dsh-hwmon/blob/main/LICENSE"><img src="https://img.shields.io/github/license/DumiFlex/dsh-hwmon?color=0aac23" alt="MIT license"></a>
 </p>
 
 <picture>
@@ -36,7 +37,7 @@ To remove it, run the same command with `remove` instead of `add`.
 - Every GPU in the machine, in any mix of vendors, each with a two-minute load graph, memory, temperature, power, fan and clock
 - CPU load overall and per core, and memory in use
 - Nicknames: click a GPU's name to change it
-- Follows dsh's light and dark theme, English and Simplified Chinese
+- Follows dsh's light and dark theme and all eight of its languages
 - `n/a` with the reason when a value cannot be read, never a made-up zero
 - No runtime dependencies and no admin rights
 
@@ -59,6 +60,8 @@ In the Session panel, each item gets its own line:
 Settings are kept in your browser. An older dsh without a Session panel or right sidebar leaves out what needs them, and shows the full view as a tab.
 
 It works together with [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). That plugin hides the right side of the header until the pointer is over the chat. To keep the readout in sight, move it to the Session panel.
+
+With [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (newer than 1.2.1), your mascots break into a sweat when a GPU or the CPU gets hot, and say so when the memory is nearly full. They read along while the readout or the full view is on the page. They also get a propeller cap, a case fan and a RAM stick to snack on. If you don't want that, switch it off in the mascots' settings, under Mascots.
 
 ## What can be read where
 
@@ -121,10 +124,10 @@ The preview does not need dsh. Its menu switches between simulated machines, err
 
 To try a build in dsh itself, run `npm pack` and add the resulting file: `npx @deepseek-ai/dsh plugin --profile web add ./dsh-hwmon-<version>.tgz`.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how a change gets in, [docs/RELEASING.md](docs/RELEASING.md) how a release is made.
+[CONTRIBUTING.md](https://github.com/DumiFlex/dsh-hwmon/blob/main/CONTRIBUTING.md) says how a change gets in, [docs/RELEASING.md](https://github.com/DumiFlex/dsh-hwmon/blob/main/docs/RELEASING.md) how a release is made.
 
 ## Credits
 
 Inspired by [dsh-vitals](https://github.com/JoblessJoe/dsh-vitals) by Johannes Tebbert. dsh-hwmon is a separate implementation.
 
-[MIT](LICENSE)
+[MIT](https://github.com/DumiFlex/dsh-hwmon/blob/main/LICENSE)

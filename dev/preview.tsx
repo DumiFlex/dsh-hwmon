@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { setHost } from '../src/client/host.ts'
-import { en, zh, type T } from '../src/client/locales.ts'
+import { dictionaries, type T } from '../src/client/locales.ts'
 import { HardwareView } from '../src/client/panel.tsx'
 import { colorCss, prefs } from '../src/client/prefs.ts'
 import { HeaderReadout, PanelReadout } from '../src/client/readout.tsx'
@@ -26,10 +26,10 @@ new EventSource('/reload').onmessage = () => location.reload()
 function Page() {
   const [side, setSide] = useState(params.get('side') ?? 'settings')
   const [dark, setDark] = useState(params.get('theme') !== 'light')
-  const [lang, setLang] = useState(params.get('lang') === 'zh' ? zh : en)
+  const [lang, setLang] = useState(params.get('lang') as keyof typeof dictionaries ?? 'en')
   useEffect(() => setHost({ hasPanel: true, openSidebar: () => setSide('full') }), [])
   document.body.toggleAttribute('data-ds-dark-theme', dark)
-  const t: T = key => lang[key]
+  const t: T = key => dictionaries[lang][key]
   return (
     <>
       <header>
@@ -38,7 +38,9 @@ function Page() {
           {[...SCENARIOS, 'this-pc', 'broken'].map(s => <option key={s}>{s}</option>)}
         </select>
         <button onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'}</button>
-        <button onClick={() => setLang(lang === en ? zh : en)}>{lang === en ? '中文' : 'English'}</button>
+        <select aria-label="Language" value={lang} onChange={e => setLang(e.target.value as typeof lang)}>
+          {Object.keys(dictionaries).map(l => <option key={l}>{l}</option>)}
+        </select>
         <span style={{ marginLeft: 'auto' }}><HeaderReadout t={t} /></span>
       </header>
       <main>

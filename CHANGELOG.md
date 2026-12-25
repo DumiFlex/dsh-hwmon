@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The plugin speaks every language dsh offers: English, Chinese, Japanese, Spanish, French, German, Russian and Brazilian Portuguese. Its page under Plugins and the README are translated too.
+- With [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) installed, your mascots break into a sweat when a GPU or the CPU gets hot, cool off with it, and say so when the memory is nearly full. They also get a propeller cap, a case fan and a RAM stick to snack on from this plugin. Needs a version of Pixel Mascots newer than 1.2.1, and changes nothing without it.
+
 ## 0.2.0 — 2026-12-25
 
 - The full view opens in the right sidebar, beside the chat. The Hardware tab is gone, except on a dsh without that sidebar.

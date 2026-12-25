@@ -8,7 +8,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import { setHost } from './host.ts'
-import { en, zh, type Key } from './locales.ts'
+import { dictionaries, type Key } from './locales.ts'
+import { mascots } from './mascots.ts'
 import { HardwareView } from './panel.tsx'
 import { colorCss, prefs } from './prefs.ts'
 import { HeaderReadout, PanelReadout } from './readout.tsx'
@@ -37,7 +38,7 @@ export function apply(ctx: Context): void {
     const stop = prefs.subscribe(write)
     return () => { stop(); style.remove() }
   }, `${ID}: styles`)
-  ctx.effect(() => ctx.locale.register(locale, { en, zh }), `${ID}: dictionaries`)
+  ctx.effect(() => ctx.locale.register(locale, dictionaries), `${ID}: dictionaries`)
 
   ctx.effect(() => ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register(
     { name: 'conversation.session.header.utilities', id: ID, order: -20, locale }, HeaderReadout)), `${ID}: header`)
@@ -49,6 +50,8 @@ export function apply(ctx: Context): void {
   }), `${ID}: session panel`)
   ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register(
     { name: 'settings.section', id: ID, order: 60, locale, label }, SettingsPage)), `${ID}: settings`)
+
+  mascots(ctx, t, ID)
 
   // The full view is a tab of the right sidebar. A dsh without one gets a conversation tab.
   const addTab = (): (() => void) => ctx.slots.inject('conversation.view', () => ctx.slots.register(

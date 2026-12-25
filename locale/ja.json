@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ハードウェアモニター",
+    "description": "GPU、CPU、メモリの負荷をセッションのヘッダーにリアルタイムで表示します。NVIDIA、AMD、IntelのGPUに対応。クリックすると詳細が開きます。位置、色、表示項目は「設定 → ハードウェア」で変更できます。",
+    "detail": "docs/ja/README.md"
+  }
+}
