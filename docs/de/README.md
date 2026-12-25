@@ -61,6 +61,8 @@ Die Einstellungen werden in Ihrem Browser gespeichert. Ein älteres dsh ohne Sit
 
 Das Plugin verträgt sich mit [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). Dieses blendet die rechte Seite der Kopfzeile aus, bis der Mauszeiger über dem Chat steht. Damit die Anzeige sichtbar bleibt, verschieben Sie sie in den Sitzungsbereich.
 
+Mit [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (neuer als 1.2.1) geraten Ihre Maskottchen ins Schwitzen, wenn eine GPU oder die CPU heiß wird, und melden sich, wenn der Arbeitsspeicher fast voll ist. Sie lesen mit, solange die Anzeige oder die Vollansicht auf der Seite ist. Dazu bekommen sie eine Propellermütze, einen Gehäuselüfter und einen RAM-Riegel als Snack. Wer das nicht möchte, schaltet es in den Einstellungen der Maskottchen unter Maskottchen aus.
+
 ## Was sich wo auslesen lässt
 
 | | Auslastung | Speicher | Temperatur | Leistung | Lüfter | Takt |

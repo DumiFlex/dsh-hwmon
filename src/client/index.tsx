@@ -9,6 +9,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import { setHost } from './host.ts'
 import { dictionaries, type Key } from './locales.ts'
+import { mascots } from './mascots.ts'
 import { HardwareView } from './panel.tsx'
 import { colorCss, prefs } from './prefs.ts'
 import { HeaderReadout, PanelReadout } from './readout.tsx'
@@ -49,6 +50,8 @@ export function apply(ctx: Context): void {
   }), `${ID}: session panel`)
   ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register(
     { name: 'settings.section', id: ID, order: 60, locale, label }, SettingsPage)), `${ID}: settings`)
+
+  mascots(ctx, t, ID)
 
   // The full view is a tab of the right sidebar. A dsh without one gets a conversation tab.
   const addTab = (): (() => void) => ctx.slots.inject('conversation.view', () => ctx.slots.register(

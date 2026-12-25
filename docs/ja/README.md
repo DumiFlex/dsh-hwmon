@@ -61,6 +61,8 @@ npx @deepseek-ai/dsh plugin --profile web add dsh-hwmon
 
 [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style)と一緒に使えます。このプラグインは、ポインターがチャットの上に来るまでヘッダーの右側を隠します。常に見えるようにするには、表示場所をセッションパネルに変更してください。
 
+[Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots)（1.2.1より新しい版）があると、GPUやCPUが熱くなったときにマスコットが汗をかき、メモリがほぼいっぱいになると知らせます。概要またはフルビューがページに表示されている間だけ計測値を読み取ります。プロペラ帽、ケースファン、おやつのRAMスティックも加わります。不要な場合は、マスコットの設定の「マスコット」タブでオフにできます。
+
 ## 環境ごとに読み取れる値
 
 | | 負荷 | メモリ | 温度 | 電力 | ファン | クロック |

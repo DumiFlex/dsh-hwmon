@@ -61,6 +61,8 @@ Les réglages sont conservés dans votre navigateur. Un dsh plus ancien, sans pa
 
 Il fonctionne avec [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). Ce plugin masque le côté droit de l’en-tête tant que le pointeur n’est pas sur la discussion. Pour garder l’indicateur sous les yeux, déplacez-le dans le panneau de session.
 
+Avec [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (après la 1.2.1), vos mascottes transpirent quand un GPU ou le CPU chauffe, et préviennent quand la mémoire est presque pleine. Elles suivent les mesures tant que l’indicateur ou la vue complète est sur la page. Elles reçoivent aussi une casquette à hélice, un ventilateur et une barrette de RAM à grignoter. Pour vous en passer, désactivez-le dans les réglages des mascottes, dans l’onglet Mascottes.
+
 ## Ce qui peut être lu, et où
 
 | | Charge | Mémoire | Température | Puissance | Ventilateur | Fréquence |

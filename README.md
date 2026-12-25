@@ -61,6 +61,8 @@ Settings are kept in your browser. An older dsh without a Session panel or right
 
 It works together with [dsh-claude-style](https://www.npmjs.com/package/dsh-claude-style). That plugin hides the right side of the header until the pointer is over the chat. To keep the readout in sight, move it to the Session panel.
 
+With [Pixel Mascots](https://www.npmjs.com/package/dsh-pixel-mascots) (newer than 1.2.1), your mascots break into a sweat when a GPU or the CPU gets hot, and say so when the memory is nearly full. They read along while the readout or the full view is on the page. They also get a propeller cap, a case fan and a RAM stick to snack on. If you don't want that, switch it off in the mascots' settings, under Mascots.
+
 ## What can be read where
 
 | | Load | Memory | Temperature | Power | Fan | Clock |
