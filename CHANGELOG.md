@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On dsh older than 0.2.3 the readings now go only to a browser that is signed in to dsh. Newer versions already made sure of that.
+
 ## 0.3.0 — 2026-12-25
 
 - The plugin speaks every language dsh offers: English, Chinese, Japanese, Spanish, French, German, Russian and Brazilian Portuguese. Its page under Plugins and the README are translated too.
