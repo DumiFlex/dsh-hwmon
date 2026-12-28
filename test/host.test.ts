@@ -8,16 +8,19 @@ import { coreLoad, parseVmStat } from '../src/host/system.ts'
 import type { HwData } from '../src/wire.ts'
 
 let server: Server
-let route: { path: string; handler: (req: unknown, res: unknown) => void } | undefined
+let route: { path: string; handler: (req: unknown, res: unknown, peer?: unknown) => void } | undefined
+let peer: object | undefined
+let connection: { admit: (req: unknown) => { peer?: object; rejection?: number } } | undefined = { admit: () => ({ peer: {} }) }
 const disposers: (() => void)[] = []
 
 before(async () => {
   const { apply } = await import(new URL('../lib/index.js', import.meta.url).href)
   apply({
+    get: (name: string) => name === 'connection' ? connection : undefined,
     effect: (run: () => () => void) => { disposers.push(run()) },
     webServer: { register: (r: typeof route) => { route = r; return () => { route = undefined } } },
   }, { allowedHosts: ['dsh.example.com'] })
-  server = createServer((req, res) => route!.handler(req, res))
+  server = createServer((req, res) => route!.handler(req, res, peer))
   await new Promise<void>(done => server.listen(0, '127.0.0.1', done))
 })
 after(() => { server.close() })
@@ -54,6 +57,20 @@ test('answers only trusted hosts, same-site pages and reads', async () => {
   assert.equal(await status({ host: 'dsh.example.com' }), 200)
   assert.equal(await status({}, 'POST'), 405)
   assert.deepEqual(await call({}, 'HEAD'), { status: 200, body: '' })
+})
+
+test('answers only who dsh lets in', async () => {
+  const signedIn = connection
+  connection = { admit: () => ({ rejection: 401 }) }
+  assert.deepEqual(await call(), { status: 401, body: '{"error":"not authorized"}' })
+  connection = undefined
+  assert.equal((await call()).status, 503)
+  // Since 0.2.3 the web server has asked already, and hands over the peer.
+  peer = {}
+  assert.equal((await call()).status, 200)
+  peer = undefined
+  connection = signedIn
+  assert.equal((await call()).status, 200)
 })
 
 test('unloading the plugin removes the route', () => { for (const dispose of disposers) dispose(); assert.equal(route, undefined) })

@@ -34,8 +34,22 @@ export function sharedSample(): Promise<HwData> {
   return entry.data
 }
 
+interface Admission { peer?: unknown; rejection?: number }
+
 /**
- * This route is outside dsh's own /api checks. A hostile page can point its
+ * dsh's own check: a trusted address and a signed-in browser. Since 0.2.3 the
+ * web server does it before every route and hands over the peer it let in; an
+ * older one leaves it to the plugin. Without a connection service nobody gets in.
+ */
+function rejection(ctx: Context, req: IncomingMessage, peer: unknown): number | undefined {
+  if (peer) return undefined
+  const connection = ctx.get('connection') as { admit?: (req: IncomingMessage) => Admission } | undefined
+  const admission = connection?.admit?.(req) ?? { rejection: 503 }
+  return admission.peer ? undefined : admission.rejection ?? 403
+}
+
+/**
+ * Checked on top of dsh's own admission. A hostile page can point its
  * domain at 127.0.0.1 (DNS rebinding), but the Host header still names that
  * domain, so accept only IP addresses, localhost and configured names.
  */
@@ -46,11 +60,12 @@ export function hostAllowed(header: string | undefined, allowed: readonly string
     || host === 'localhost' || host.endsWith('.localhost') || allowed.includes(host)
 }
 
-export async function handle(req: IncomingMessage, res: ServerResponse, allowed: readonly string[]): Promise<void> {
+export async function handle(req: IncomingMessage, res: ServerResponse, allowed: readonly string[], denied?: number): Promise<void> {
   const reply = (status: number, body: unknown): void => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
     res.end(req.method === 'HEAD' ? undefined : JSON.stringify(body))
   }
+  if (denied !== undefined) return reply(denied, { error: 'not authorized' })
   if (req.headers['sec-fetch-site'] === 'cross-site' || !hostAllowed(req.headers.host, allowed)) return reply(403, { error: 'forbidden' })
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405, { error: 'method not allowed' })
   try { reply(200, await sharedSample()) } catch (e) { reply(500, { error: (e as Error).message }) }
@@ -61,7 +76,8 @@ export function apply(ctx: Context, config?: Config): void {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: '/plugins/dsh-hwmon/data',
-    handler: (req, res) => handle(req, res, allowed),
+    auth: 'required',
+    handler: (req, res, peer) => handle(req, res, allowed, rejection(ctx, req, peer)),
   }), 'dsh-hwmon: data route')
   ctx.effect(() => stopGpus, 'dsh-hwmon: helper programs')
 }
